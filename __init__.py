@@ -63,6 +63,11 @@ try:
 except Exception as _err:  # pragma: no cover
     print("[RMAutomation] auto retry unavailable: %s" % _err)
 
+try:
+    from .nodes import stage_capture  # noqa: F401  (wraps VAE decode on import)
+except Exception as _err:  # pragma: no cover
+    print("[RMAutomation] stage capture unavailable: %s" % _err)
+
 # Combine all mappings
 NODE_CLASS_MAPPINGS = {
     **POWER_LORA_MAPPINGS,
