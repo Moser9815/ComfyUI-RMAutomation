@@ -6,3 +6,4 @@
 opencv-python      # nodes/face_detailer.py, nodes/multi_detect_crop.py
 ultralytics        # YOLO detection in face_detailer.py / multi_detect_crop.py (lazy import)
 imageio-ffmpeg     # nodes/video_combine.py encoder discovery (lazy import)
+websocket-client   # nodes/auto_retry.py listens to ComfyUI's /ws for execution_error

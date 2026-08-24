@@ -50,6 +50,19 @@ try:
 except Exception as _err:  # pragma: no cover
     print("[RMAutomation] content policy routes unavailable: %s" % _err)
 
+# Background extensions that register no nodes. Both talk to the Playground Viewer, and
+# both install themselves on import, so each is isolated: a Viewer that isn't running, or
+# a missing optional dependency, must not take the node pack down with it.
+try:
+    from .nodes import live_preview  # noqa: F401  (installs a sampler hook on import)
+except Exception as _err:  # pragma: no cover
+    print("[RMAutomation] live preview unavailable: %s" % _err)
+
+try:
+    from .nodes import auto_retry  # noqa: F401  (starts a websocket listener on import)
+except Exception as _err:  # pragma: no cover
+    print("[RMAutomation] auto retry unavailable: %s" % _err)
+
 # Combine all mappings
 NODE_CLASS_MAPPINGS = {
     **POWER_LORA_MAPPINGS,
