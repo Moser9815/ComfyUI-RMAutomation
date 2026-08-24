@@ -2,6 +2,50 @@
 
 ## Open
 
+### RM Styles Pipe: positive prompt missing from its slot in the pipe
+**Reported:** 2026-08-24
+**Nodes:** RM Styles Pipe, RM Styles Pipe Out
+**Status:** Investigated — **the pipe position is correct**. The positive is being
+*rewritten in place* by the content policy, not misplaced or dropped. Awaiting confirmation
+that this is what was actually observed.
+
+**Symptom (as reported):** the styles pipe "no longer seems to be outputting the positive
+prompt where it's supposed to be in the pipe."
+
+**Known layout** — `RM_STYLES_PIPE` index 0 is Positive:
+`0 Positive · 1 Negative · 2 Motion · 3 ImageLoras · 4 MotionHigh · 5 MotionLow ·
+6 Number · 7 Name · 8 PolicyStatus`
+
+**Ruled out by measurement**, running the real node (Manual mode, `positive_mode=Off`):
+- Pipe is a 9-tuple; `[0] Positive` is populated. `RMStylesPipeOut` unpacks it to
+  `[0] Positive` correctly.
+- All eight return paths in `RMStylesFull.load_style` — including `empty_result` and the
+  free-prompt early return — emit an 8-tuple with positive at index 0. No ordering drift.
+- `js/rm_styles_overrides.js` only hides/disables widgets. It never adds or removes any,
+  so the positional `widgets_values` mapping is intact.
+
+**Actual finding — the content policy rewrites most of the library.**
+Measured across all 293 styles (`THRESHOLD = 10`):
+
+| outcome | count | share |
+|---|---|---|
+| clean | 76 | 25.9% |
+| sanitized | 206 | 70.3% |
+| blocked | 11 | 3.8% |
+
+**74% of styles no longer emit their original positive.** No positive is ever left empty —
+blocked styles get `PLACEHOLDER_POSITIVE` instead, which is why this reads as "the wrong
+text" rather than "nothing". Of the sanitized ones: median 95% of the text survives, but
+the worst keep only 55% (e.g. #71 211→115 chars, #225 441→314, #83 243→178).
+
+**Open question:** is this the reported bug (policy too aggressive / firing where it
+shouldn't), or is something else being observed downstream? The 11 blocked styles are the
+most visible — they emit placeholder text with nothing of the original.
+
+**Curiosity, low priority:** `sanitize()` can *lengthen* a prompt (min delta −18 chars, max
+104% kept). It rebuilds with `", ".join(kept)`, so a source using other separators comes
+back slightly longer.
+
 ### RM Styles: Random mode "picks the same styles over and over"
 **Reported:** 2026-08-20
 **Nodes:** RM Styles Full, RM Styles Full (Display), RM Styles Pipe
