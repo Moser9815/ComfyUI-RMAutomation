@@ -37,6 +37,10 @@ from .nodes.save_lineage import NODE_CLASS_MAPPINGS as SAVE_LINEAGE_MAPPINGS
 from .nodes.save_lineage import NODE_DISPLAY_NAME_MAPPINGS as SAVE_LINEAGE_DISPLAY
 from .nodes.load_image_tracked import NODE_CLASS_MAPPINGS as LOAD_TRACKED_MAPPINGS
 from .nodes.load_image_tracked import NODE_DISPLAY_NAME_MAPPINGS as LOAD_TRACKED_DISPLAY
+from .nodes.add_label import NODE_CLASS_MAPPINGS as ADD_LABEL_MAPPINGS
+from .nodes.add_label import NODE_DISPLAY_NAME_MAPPINGS as ADD_LABEL_DISPLAY
+from .nodes.image_comparer import NODE_CLASS_MAPPINGS as IMAGE_COMPARER_MAPPINGS
+from .nodes.image_comparer import NODE_DISPLAY_NAME_MAPPINGS as IMAGE_COMPARER_DISPLAY
 
 # Content Policy editor routes. Registered at import so the modal has a backend as
 # soon as ComfyUI is up; failure here must not take the whole pack down with it.
@@ -65,6 +69,8 @@ NODE_CLASS_MAPPINGS = {
     **MASK_DENOISE_REMAP_MAPPINGS,
     **SAVE_LINEAGE_MAPPINGS,
     **LOAD_TRACKED_MAPPINGS,
+    **ADD_LABEL_MAPPINGS,
+    **IMAGE_COMPARER_MAPPINGS,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -85,6 +91,8 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     **MASK_DENOISE_REMAP_DISPLAY,
     **SAVE_LINEAGE_DISPLAY,
     **LOAD_TRACKED_DISPLAY,
+    **ADD_LABEL_DISPLAY,
+    **IMAGE_COMPARER_DISPLAY,
 }
 
 WEB_DIRECTORY = "./js"
