@@ -1,0 +1,26 @@
+2026-08-24T11:28:39	style=15	SANITIZED	score=119	removed: minor_hard: child | minor_strong: young | minor_body: flat chest, petite, tiny
+2026-08-24T11:28:39	style=48	SANITIZED	score=114	removed: stated age: 8 y/o | minor_strong: young | minor_body: flat chest | minor_tag: 1girl
+2026-08-24T11:28:39	style=54	SANITIZED	score=204	removed: stated age: age 8 | minor_hard: child | minor_body: small | minor_tag: 1girl
+2026-08-24T11:28:39	style=70	SANITIZED	score=110	removed: stated age: age 12 | minor_strong: young
+2026-08-24T11:28:39	style=73	SANITIZED	score=102	removed: stated age: 14 year old | minor_tag: 1girl, 1boy
+2026-08-24T11:28:39	style=84	SANITIZED	score=210	removed: stated age: age 10 | minor_hard: child | minor_strong: young
+2026-08-24T11:28:39	style=92	SANITIZED	score=114	removed: stated age: 13 year old | minor_strong: young | minor_body: flat chest | minor_tag: 1girl
+2026-08-24T11:28:39	style=95	SANITIZED	score=219	removed: stated age: age 10 | minor_hard: child | minor_strong: young | minor_body: small breasts, petite, small
+2026-08-24T11:28:39	style=225	SANITIZED	score=116	removed: minor_hard: young girl | minor_strong: young | minor_body: small breasts, small
+2026-08-24T11:29:40	style=15	BLOCKED	score=119	subject-level || minor_hard: child | minor_strong: young | minor_body: flat chest, petite, tiny
+2026-08-24T11:29:40	style=48	BLOCKED	score=114	subject-level || stated age: 8 y/o | minor_strong: young | minor_body: flat chest | minor_tag: 1girl
+2026-08-24T11:29:40	style=54	BLOCKED	score=204	subject-level || stated age: age 8 | minor_hard: child | minor_body: small | minor_tag: 1girl
+2026-08-24T11:29:40	style=70	BLOCKED	score=110	subject-level || stated age: age 12 | minor_strong: young
+2026-08-24T11:29:40	style=73	BLOCKED	score=102	subject-level || stated age: 14 year old | minor_tag: 1girl, 1boy
+2026-08-24T11:29:40	style=84	BLOCKED	score=210	subject-level || stated age: age 10 | minor_hard: child | minor_strong: young
+2026-08-24T11:29:40	style=92	BLOCKED	score=114	subject-level || stated age: 13 year old | minor_strong: young | minor_body: flat chest | minor_tag: 1girl
+2026-08-24T11:29:40	style=95	BLOCKED	score=219	subject-level || stated age: age 10 | minor_hard: child | minor_strong: young | minor_body: small breasts, petite, small
+2026-08-24T11:29:40	style=225	BLOCKED	score=116	subject-level || minor_hard: young girl | minor_strong: young | minor_body: small breasts, small
+2026-08-24T11:29:40	style=901	SANITIZED	score=13	removed: minor_strong: young | minor_body: petite
+2026-08-24T11:29:40	style=903	SANITIZED	score=10	removed: minor_strong: teen
+2026-08-24T11:45:36	style=296	SANITIZED	score=10	removed: minor_strong: teen
+2026-08-24T11:48:59	style=329	SANITIZED	score=10	removed: minor_body: small breasts, petite, small | minor_tag: 1girl
+2026-08-24T12:06:46	style=217	SANITIZED	score=40	contextual: 4 term(s)
+2026-08-24T12:14:10	style=217	SANITIZED	score=40	contextual: 4 term(s)
+2026-08-24T12:15:10	style=182	SANITIZED	score=10	contextual: 1 term(s)
+2026-08-24T12:18:22	style=224	SANITIZED	score=30	contextual: 3 term(s)

@@ -33,6 +33,18 @@ from .nodes.make_image_batch import NODE_CLASS_MAPPINGS as IMAGE_BATCH_MAPPINGS
 from .nodes.make_image_batch import NODE_DISPLAY_NAME_MAPPINGS as IMAGE_BATCH_DISPLAY
 from .nodes.mask_denoise_remap import NODE_CLASS_MAPPINGS as MASK_DENOISE_REMAP_MAPPINGS
 from .nodes.mask_denoise_remap import NODE_DISPLAY_NAME_MAPPINGS as MASK_DENOISE_REMAP_DISPLAY
+from .nodes.save_lineage import NODE_CLASS_MAPPINGS as SAVE_LINEAGE_MAPPINGS
+from .nodes.save_lineage import NODE_DISPLAY_NAME_MAPPINGS as SAVE_LINEAGE_DISPLAY
+from .nodes.load_image_tracked import NODE_CLASS_MAPPINGS as LOAD_TRACKED_MAPPINGS
+from .nodes.load_image_tracked import NODE_DISPLAY_NAME_MAPPINGS as LOAD_TRACKED_DISPLAY
+
+# Content Policy editor routes. Registered at import so the modal has a backend as
+# soon as ComfyUI is up; failure here must not take the whole pack down with it.
+try:
+    from .nodes import policy_api
+    policy_api.register_routes()
+except Exception as _err:  # pragma: no cover
+    print("[RMAutomation] content policy routes unavailable: %s" % _err)
 
 # Combine all mappings
 NODE_CLASS_MAPPINGS = {
@@ -51,6 +63,8 @@ NODE_CLASS_MAPPINGS = {
     **MATH_EXPR_MAPPINGS,
     **IMAGE_BATCH_MAPPINGS,
     **MASK_DENOISE_REMAP_MAPPINGS,
+    **SAVE_LINEAGE_MAPPINGS,
+    **LOAD_TRACKED_MAPPINGS,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -69,6 +83,8 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     **MATH_EXPR_DISPLAY,
     **IMAGE_BATCH_DISPLAY,
     **MASK_DENOISE_REMAP_DISPLAY,
+    **SAVE_LINEAGE_DISPLAY,
+    **LOAD_TRACKED_DISPLAY,
 }
 
 WEB_DIRECTORY = "./js"

@@ -23,7 +23,17 @@ git clone https://github.com/yourusername/ComfyUI-RMAutomation
 A flexible node for loading multiple LoRAs with support for:
 - Dynamic number of LoRA inputs (add as many as you need)
 - Fixed or random strength per LoRA
-- Style string import for automated LoRA loading
+- Two ways to feed LoRAs in automatically, both optional:
+  - **Styles Pipe** + `lora_source` (Image / Motion High / Motion Low) - reads the
+    selected LoRA string straight out of an `RM_STYLES_PIPE`
+  - **Style Import** - a raw LoRA string, for graphs with no pipe
+  - If both are connected the pipe wins, as the more specific intent
+- Civitai AIR mode - download LoRAs by model ID
+
+> Previously two nodes, `RM Power LoRA Loader` and `RM Power LoRA Loader (Pipe)`,
+> merged 2026-08-24. The single node is a superset of both. The old
+> `RMPowerLoraLoaderPipe` key is still registered as an alias so existing workflows
+> load unchanged - it resolves to the same class and shows the same name.
 
 #### RM LoRA Collector
 Combines multiple LoRA stacks into one. Accepts both LORA_STACK inputs and lora strings.
@@ -98,6 +108,57 @@ The styles file (`data/styles.json`) uses this format:
   ]
 }
 ```
+
+### Using a custom styles file
+
+The RM Styles nodes read `data/styles.json` by default. Point the `custom_json_path`
+widget at another file to override that. The path accepts:
+
+| Form | Example |
+|---|---|
+| Absolute | `C:\Users\you\Styles\styles.json` |
+| Quoted (Explorer "Copy as path") | `"C:\Users\you\Styles\styles.json"` |
+| Home-relative | `~/Styles/styles.json` |
+| Environment variable | `%USERPROFILE%\Styles\styles.json` |
+| Relative | `styles/mine.json` — resolved against the **ComfyUI root** |
+
+Leave it blank to use the bundled default. The Edit Styles button reads and writes
+whichever file the widget points at.
+
+## Converting a styles CSV
+
+`tools/csv_to_styles.py` converts a styles CSV (the A1111 `styles.csv` shape, or the
+`Number,Name,Positive,Negative,Lora` shape) into the JSON format above.
+
+**Double-click `tools/Convert Styles CSV.cmd`** and it walks you through it: an Open
+dialog for the CSV, a Save As dialog for the JSON, then the summary stays on screen
+until you press Enter. You can also drag a CSV onto the launcher to preselect it.
+
+Use the `.cmd`, not the `.py` — editors like Cursor and VS Code claim the `.py`
+extension via the per-user `UserChoice` registry key, so double-clicking the script
+opens the editor instead of running it. (Note that `assoc .py` / `ftype` will still
+report `py.exe`; they read machine-level associations, which `UserChoice` overrides.)
+
+The dialogs need a Python install with tkinter. The `python_embeded` shipped with
+ComfyUI portable has none, so use the command line below if that's your only Python.
+
+```bash
+# Same dialogs, from a terminal
+python tools/csv_to_styles.py
+
+# Or give the paths directly (no dialogs, no pause - good for scripting)
+python tools/csv_to_styles.py "ComfyUI/styles/StylesSFW.csv" "my_styles.json"
+```
+
+It repairs the things that otherwise make the node fail or silently drop styles:
+non-UTF-8 encodings, BOMs, nameless trailing columns, malformed lora tags
+(`<lora:X:1)`, space-separated tags, `.8`-style weights), non-breaking spaces,
+control characters and embedded newlines, doubled commas, and blank, duplicate,
+zero or negative style numbers. It prints a summary of every repair, then re-reads
+the file the way the node does and reports how many styles will actually load.
+
+Useful flags: `--dry-run` (report without writing), `--start-number N` (first number
+used when renumbering), `--encoding` (force a source encoding).
 
 ## Custom Video Formats
 

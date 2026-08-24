@@ -1,0 +1,116 @@
+# CONTEXT TERMS - you own this file.
+#
+# One term per line. Blank lines and lines starting with # are ignored.
+#
+# These do not block anything by themselves. They decide whether a prompt counts
+# as sexual, which is what activates the non-'!' entries in blocked_terms.txt.
+#
+# Being generous here is safe: it only makes the unprefixed blocked terms apply
+# more often. Avoid words that are commonly innocent, or you will get false
+# positives on ordinary prompts.
+
+ahegao
+anal
+anus
+areola
+aroused
+asshole
+bdsm
+blowjob
+bondage
+bottomless
+breast
+breasts
+bukkake
+buttocks
+buttplug
+cameltoe
+clitoris
+cock
+cowgirl position
+creampie
+crotch
+cum
+cumshot
+cunnilingus
+deepthroat
+dildo
+doggystyle
+ejaculat
+erect
+erection
+exhibitionism
+facesitting
+fellatio
+femdom
+fingering
+footjob
+foursome
+fucked
+fucking
+gangbang
+genital
+genitalia
+glory hole
+gloryhole
+gokkun
+groin
+handjob
+hentai
+horny
+humping
+intercourse
+labia
+lewd
+lingerie
+masturbat
+missionary
+moaning
+naked
+nipple
+nipples
+nsfw
+nude
+nudity
+oral
+orgasm
+orgy
+paizuri
+panties
+panty
+peeing
+pegging
+penetration
+penis
+pissing
+porn
+pubes
+pubic
+pussy
+rimming
+scrotum
+seductive
+semen
+sex
+sexually
+shibari
+sideboob
+spanking
+spread legs
+spreading legs
+squirting
+strap-on
+strapon
+testicle
+thong
+threesome
+thrusting
+titjob
+topless
+unclothed
+underboob
+undressed
+upskirt
+vagina
+vibrator
+vulva

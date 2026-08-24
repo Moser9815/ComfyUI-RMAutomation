@@ -1,0 +1,35 @@
+# ALLOWED PHRASES - you own this file.
+#
+# One phrase per line. Blank lines and lines starting with # are ignored.
+# These are masked out of the prompt BEFORE any matching happens, so a blocked
+# word sitting inside one of these phrases will not trigger. The rest of the
+# prompt is still checked normally.
+#
+# Use this for proper nouns and compounds where a flagged word is innocent.
+#
+# SAFETY: a phrase here may not contain an always-blocks ('!') term or match a
+# regex rule. The policy validates this on load and refuses to run if violated,
+# so this file cannot be used to disable a hard rule.
+
+teen titans
+teenage mutant ninja turtles
+teenage mutant
+little mermaid
+little red riding hood
+little witch academia
+baby oil
+babydoll
+baby doll
+baby blue
+baby pink
+baby hair
+baby bangs
+babyface freckles
+small town
+small business
+little black dress
+young adult
+new york
+student of the arts
+teen wolf
+little italy

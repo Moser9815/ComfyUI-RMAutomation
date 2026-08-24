@@ -5,7 +5,7 @@ RM Styles Pipe - Style pipe input/output nodes.
 import os
 import glob
 import time
-from .styles_full import RMStylesFull
+from .styles_full import RMStylesFull, OVERRIDE_MODES
 from .progress_reporter import send_progress, ensure_preview_dir, PREVIEW_DIR
 
 
@@ -31,12 +31,36 @@ class RMStylesPipe(RMStylesFull):
                 "maximum": ("INT", {"default": 100, "min": 1, "max": 9999}),
                 "custom_json_path": ("STRING", {"default": ""}),
             },
+            # Mirrors RMStylesFull. This class defines INPUT_TYPES from scratch rather than
+            # extending the parent's, so the override widgets have to be repeated here or
+            # the pipe node - the one actually used in workflows - would not show them.
+            "optional": {
+                "positive_mode": (OVERRIDE_MODES, {
+                    "default": "Off",
+                    "tooltip": "Off: use the style's positive as-is.\n"
+                               "Prepend/Append: add your text around it.\n"
+                               "Replace: ignore the style library entirely and use only your text."
+                }),
+                "positive_text": ("STRING", {"default": "", "multiline": True,
+                    "tooltip": "Text applied to the positive prompt, per the mode above."}),
+                "negative_mode": (OVERRIDE_MODES, {
+                    "default": "Off",
+                    "tooltip": "Off: use the style's negative as-is.\n"
+                               "Prepend/Append: add your text around it.\n"
+                               "Replace: use only your text for the negative."
+                }),
+                "negative_text": ("STRING", {"default": "", "multiline": True,
+                    "tooltip": "Text applied to the negative prompt, per the mode above."}),
+            },
             "hidden": {
                 "unique_id": "UNIQUE_ID",
             }
         }
 
-    def load_style(self, mode: str, previous_prompt: int, next_prompt: int, minimum: int, maximum: int, custom_json_path: str = "", unique_id=None):
+    def load_style(self, mode: str, previous_prompt: int, next_prompt: int, minimum: int,
+                   maximum: int, custom_json_path: str = "",
+                   positive_mode: str = "Off", positive_text: str = "",
+                   negative_mode: str = "Off", negative_text: str = "", unique_id=None):
         """Load style and return as a pipe tuple (without prefixes)."""
         # --- Progress Start: clear previews and notify viewer ---
         try:
@@ -54,7 +78,20 @@ class RMStylesPipe(RMStylesFull):
         except Exception as e:
             print(f"[RMProgress] Error sending workflow_start: {e}")
 
-        result = super().load_style(mode, previous_prompt, next_prompt, minimum, maximum, use_prefix=False, custom_json_path=custom_json_path, unique_id=unique_id)
+        result = super().load_style(
+            mode, previous_prompt, next_prompt, minimum, maximum, use_prefix=False,
+            custom_json_path=custom_json_path,
+            positive_mode=positive_mode, positive_text=positive_text,
+            negative_mode=negative_mode, negative_text=negative_text,
+            unique_id=unique_id)
+
+        # Append the content-policy outcome as element 8. Appending rather than inserting
+        # keeps every existing index valid, so RMStylesPipeOut and any workflow reading
+        # styles_pipe[0..7] is unaffected. Consumers must length-check before reading it.
+        # RM_STYLES_PIPE is now:
+        #   0 Positive  1 Negative  2 Motion  3 ImageLoras  4 MotionHigh
+        #   5 MotionLow 6 Number    7 Name    8 PolicyStatus ('clean'|'sanitized'|'blocked')
+        result = tuple(result) + (getattr(self, "_last_policy", "clean"),)
         return (result,)
 
 
@@ -99,8 +136,19 @@ class RMStylesPipeOut:
         if styles_pipe is None:
             return ("", "", "", "", "", "", 0, "")
 
-        # Unpack the tuple
-        positive, negative, motion, image_loras, motion_high, motion_low, prompt_num, prompt_name = styles_pipe
+        # Unpack the first 8 slots and IGNORE anything beyond them.
+        #
+        # A fixed-arity unpack here breaks the moment the pipe grows: element 8 (the
+        # content-policy status) was appended on the assumption that leaving indices 0-7
+        # untouched was enough, and it is not - `a, b, ... = seq` fails on extra elements
+        # regardless of what those elements are. Slicing makes this node indifferent to
+        # pipe length, so the next field added upstream cannot break it again.
+        if len(styles_pipe) < 8:
+            raise ValueError(
+                "RM_STYLES_PIPE has %d elements, expected at least 8. "
+                "Reconnect the RM Styles Pipe node." % len(styles_pipe)
+            )
+        positive, negative, motion, image_loras, motion_high, motion_low, prompt_num, prompt_name = styles_pipe[:8]
 
         # Apply PDXL prefixes if requested
         if toggle_pony_tags:

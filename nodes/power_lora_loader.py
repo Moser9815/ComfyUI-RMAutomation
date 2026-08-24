@@ -282,10 +282,20 @@ class FlexibleOptionalInputType(dict):
     """
     Allows dynamic inputs - ComfyUI will accept any input we provide at runtime.
     This enables the Power LoRA Loader to accept unlimited lora inputs added via UI.
+
+    Declares BOTH ways of feeding loras in, because this node used to be two:
+      Styles Pipe + lora_source  - the pipe path (was RMPowerLoraLoaderPipe)
+      Style Import               - a raw lora string (was RMPowerLoraLoader)
+    Both are optional. Connect whichever suits the graph; the pipe wins if both are
+    present. Keeping Style Import is what lets old non-pipe workflows keep loading
+    against the merged node.
     """
-    def __init__(self, any_type_str="*"):
+    def __init__(self, any_type_str="*", pipe_type="RM_STYLES_PIPE"):
         self.any_type_str = any_type_str
         super().__init__({
+            "lora_source": (["Image Loras", "Motion Loras High", "Motion Loras Low"],
+                            {"default": "Image Loras"}),
+            "Styles Pipe": (pipe_type,),
             "Style Import": ("STRING", {"forceInput": True}),
         })
 
@@ -365,7 +375,7 @@ class RMPowerLoraLoader:
     def INPUT_TYPES(cls):
         return {
             "required": {},
-            "optional": FlexibleOptionalInputType("*"),
+            "optional": FlexibleOptionalInputType("*", "RM_STYLES_PIPE"),
             "hidden": {},
         }
 
@@ -373,8 +383,37 @@ class RMPowerLoraLoader:
     RETURN_NAMES = ("Lora Stack",)
     FUNCTION = "build_lora_stack"
 
-    def build_lora_stack(self, **kwargs):
-        """Build a lora stack from the dynamic inputs provided by the UI and Style Import input."""
+    # Which pipe slot each lora_source setting reads from.
+    # RM_STYLES_PIPE: 0 Positive 1 Negative 2 Motion 3 ImageLoras 4 MotionHigh 5 MotionLow ...
+    _PIPE_SLOTS = {"Image Loras": 3, "Motion Loras High": 4, "Motion Loras Low": 5}
+
+    @staticmethod
+    def _lora_string_from_pipe(styles_pipe, lora_source):
+        """Pull the selected lora string out of an RM_STYLES_PIPE, or None."""
+        if not styles_pipe:
+            return None
+        # A pipe arriving as a 1-tuple wrapper is unwrapped; that is how RMStylesPipe
+        # returns it from ComfyUI's output plumbing.
+        pipe = styles_pipe[0] if isinstance(styles_pipe, tuple) and len(styles_pipe) == 1 else styles_pipe
+        if not isinstance(pipe, tuple):
+            return None
+        slot = RMPowerLoraLoader._PIPE_SLOTS.get(lora_source)
+        if slot is None or len(pipe) <= slot:
+            return None
+        return pipe[slot] or None
+
+    def build_lora_stack(self, lora_source="Image Loras", **kwargs):
+        """
+        Build a lora stack from the dynamic UI inputs plus whichever style source is wired.
+
+        A connected Styles Pipe takes precedence over a raw Style Import string - if both
+        are present the pipe is the more specific intent.
+        """
+        styles_pipe = kwargs.pop("Styles Pipe", None)
+        from_pipe = self._lora_string_from_pipe(styles_pipe, lora_source)
+        if from_pipe:
+            kwargs["Style Import"] = from_pipe
+
         stack = []
 
         # Get Civitai API key if any lora uses AIR mode
@@ -661,81 +700,26 @@ class RMLoraApply:
         return (model, clip)
 
 
-class FlexibleOptionalInputTypeNoPipe(dict):
-    """
-    Like FlexibleOptionalInputType but without the Style Import field.
-    Used for Pipe variants that get loras from the pipe instead.
-    This must be used as the ENTIRE optional dict, not spread into another dict.
-    """
-    def __init__(self, any_type_str="*", pipe_type="RM_STYLES_PIPE"):
-        self.any_type_str = any_type_str
-        # Include the pipe-specific fields in the base dict
-        super().__init__({
-            "lora_source": (["Image Loras", "Motion Loras High", "Motion Loras Low"], {"default": "Image Loras"}),
-            "Styles Pipe": (pipe_type,),
-        })
-
-    def __getitem__(self, key):
-        if key in dict.keys(self):
-            return dict.__getitem__(self, key)
-        return (self.any_type_str,)
-
-    def __contains__(self, key):
-        if key == "style_import" or key == "Style Import":
-            return False
-        return True
-
-
-class RMPowerLoraLoaderPipe(RMPowerLoraLoader):
-    """
-    Power LoRA Loader variant that accepts a Style Pipe input.
-    Allows selecting which lora type to use from the pipe.
-    """
-
-    NAME = "RM Power Lora Loader (Pipe)"
-    CATEGORY = "RMAutomation/LoRA"
-
-    @classmethod
-    def INPUT_TYPES(cls):
-        return {
-            "required": {},
-            "optional": FlexibleOptionalInputTypeNoPipe("*", "RM_STYLES_PIPE"),
-            "hidden": {},
-        }
-
-    def build_lora_stack(self, lora_source="Image Loras", **kwargs):
-        """Build a lora stack from style pipe and UI inputs."""
-        # Extract the selected lora string from the pipe
-        # RM_STYLES_PIPE order: Positive, Negative, Motion, Image Loras, Motion High, Motion Low, Number, Name
-        styles_pipe = kwargs.pop("Styles Pipe", None)
-        style_import = None
-        if styles_pipe:
-            pipe_data = styles_pipe[0] if isinstance(styles_pipe, tuple) and len(styles_pipe) == 1 else styles_pipe
-            if isinstance(pipe_data, tuple):
-                if lora_source == "Image Loras" and len(pipe_data) > 3:
-                    style_import = pipe_data[3]
-                elif lora_source == "Motion Loras High" and len(pipe_data) > 4:
-                    style_import = pipe_data[4]
-                elif lora_source == "Motion Loras Low" and len(pipe_data) > 5:
-                    style_import = pipe_data[5]
-
-        # Add to kwargs so parent class processes it
-        if style_import:
-            kwargs["Style Import"] = style_import
-
-        return super().build_lora_stack(**kwargs)
+# RMPowerLoraLoaderPipe and FlexibleOptionalInputTypeNoPipe were merged into
+# RMPowerLoraLoader above on 2026-08-24. The pipe handling moved into build_lora_stack
+# and Style Import was kept alongside it, so the single node is a superset of both.
 
 
 NODE_CLASS_MAPPINGS = {
     "RMPowerLoraLoader": RMPowerLoraLoader,
-    "RMPowerLoraLoaderPipe": RMPowerLoraLoaderPipe,
+    # Back-compat alias. 28 saved workflows reference this key by name; without it every
+    # one of them loads with a red "missing node" box. Same class - the merged node reads
+    # a Styles Pipe exactly as the old Pipe variant did, so those graphs behave identically.
+    "RMPowerLoraLoaderPipe": RMPowerLoraLoader,
     "RMLoraCollector": RMLoraCollector,
     "RMLoraApply": RMLoraApply,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "RMPowerLoraLoader": "RM Power LoRA Loader",
-    "RMPowerLoraLoaderPipe": "RM Power LoRA Loader (Pipe)",
+    # Deliberately identical: an existing node on a canvas keeps working and now shows the
+    # consolidated name, with nothing hinting there were ever two.
+    "RMPowerLoraLoaderPipe": "RM Power LoRA Loader",
     "RMLoraCollector": "RM LoRA Collector",
     "RMLoraApply": "RM LoRA Apply",
 }
